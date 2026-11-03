@@ -39,6 +39,8 @@ it('tells PingPong in the first delivered tick how long it was unreachable and w
     Http::fake([
         'https://pingpong.kobaltdigital.nl/api/agent/check-in' => Http::failedConnection('cURL error 28: Operation timed out after 5001 milliseconds with 0 bytes received'),
         CONNECTIVITY_TICK_URL => Http::sequence()
+            // The Transport retries a DNS failure once, so it fails twice.
+            ->pushFailedConnection('cURL error 28: Resolving timed out after 5000 milliseconds')
             ->pushFailedConnection('cURL error 28: Resolving timed out after 5000 milliseconds')
             ->pushStatus(200),
     ]);
@@ -52,7 +54,7 @@ it('tells PingPong in the first delivered tick how long it was unreachable and w
     Date::setTestNow(Date::parse('2026-11-12 10:00:00', 'UTC'));
     app(SendTick::class)->execute();
 
-    expect(connectivityTicks()[1]['connectivity'])->toBe([
+    expect(connectivityTicks()[2]['connectivity'])->toBe([
         'unreachable_since' => '2026-11-12T09:42:07Z',
         'unreachable_until' => '2026-11-12T09:59:21Z',
         'failed_attempts' => 2,
@@ -63,7 +65,7 @@ it('tells PingPong in the first delivered tick how long it was unreachable and w
 
 it('stops reporting the gap once PingPong accepted the tick that carried it', function () {
     Http::fake([CONNECTIVITY_TICK_URL => Http::sequence()
-        ->pushFailedConnection()
+        ->pushFailedConnection('cURL error 7: Failed to connect')
         ->pushStatus(200)
         ->pushStatus(200)]);
 
@@ -80,7 +82,7 @@ it('stops reporting the gap once PingPong accepted the tick that carried it', fu
 
 it('keeps counting when the tick that carries the gap fails too', function () {
     Http::fake([CONNECTIVITY_TICK_URL => Http::sequence()
-        ->pushFailedConnection()
+        ->pushFailedConnection('cURL error 7: Failed to connect')
         ->pushStatus(503)
         ->pushStatus(200)]);
 

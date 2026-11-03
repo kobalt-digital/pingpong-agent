@@ -124,8 +124,8 @@ it('keeps only Check-ins, not ticks, canaries or handshakes', function () {
 it('replays kept Check-ins unchanged and oldest first right after the next delivered tick', function () {
     Http::fake([
         OUTBOX_CHECK_IN_URL => Http::sequence()
-            ->pushFailedConnection()
-            ->pushFailedConnection()
+            ->pushFailedConnection('cURL error 7: Failed to connect')
+            ->pushFailedConnection('cURL error 7: Failed to connect')
             ->pushStatus(200)
             ->pushStatus(200),
         OUTBOX_TICK_URL => Http::response(),
