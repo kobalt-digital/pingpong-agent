@@ -2,6 +2,23 @@
 
 All notable changes to `pingpong-agent` will be documented in this file.
 
+## v1.11.0 - 2026-11-30
+
+### Added
+
+- **Update history from the machine agent (1.11.0).** Every tick sends the Package changes dpkg logged since the last tick PingPong accepted (`host.package_changes`: install, upgrade, downgrade, remove and purge, with both versions, the machine's time with its UTC offset and who ran it: `unattended-upgrade`, the user apt names, or unknown) and the kernel's `boot_id`, so PingPong records what was installed and when the machine rebooted. A tick PingPong refuses is sent again, a rotated `dpkg.log` loses no line, and a new install starts at the end of the log. Needs PingPong with Update history; older PingPong ignores both keys. ([#39](https://github.com/kobalt-digital/pingpong-agent/issues/39))
+  
+- **Per-process CPU and memory, and watched processes.** Every tick reports CPU and memory per process and per Unix user, and the processes PingPong asks the machine agent to watch. ([#38](https://github.com/kobalt-digital/pingpong-agent/pull/38))
+  
+- Servers pick this up with their nightly `self-update`. The Laravel agent is unchanged.
+  
+
+### Fixed
+
+- **The machine agent names its release.** `pingpong-machine version` and the `version` of every machine tick now say the release (1.11.0) instead of 1.1.0, and the release workflow attaches no phar whose version differs from the tag.
+
+**Full Changelog**: https://github.com/kobalt-digital/pingpong-agent/compare/v1.10.0...v1.11.0
+
 ## Unreleased
 
 ### Added
