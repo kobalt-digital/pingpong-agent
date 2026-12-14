@@ -464,6 +464,38 @@ it('asks the ECS task metadata endpoint for the fleet, and is no fleet off ECS',
         ->and(withEnv([Host::ECS_METADATA_VARIABLE => 'http://169.254.170.2/v4/abc'], fn () => (new Host)->fleet()))->toBe('ecs:prod/web');
 });
 
+it('names a Kubernetes pod\'s fleet by its namespace and Deployment, so every new pod is the same server', function () {
+    $host = new Host;
+
+    expect($host->parseKubernetesPod('app-bm4d8k6z-shockapp-cron-58bb9784cb-fxgbk', "bm4d8k6z\n"))->toBe('k8s:bm4d8k6z/app-bm4d8k6z-shockapp-cron')
+        ->and($host->parseKubernetesPod('app-bm4d8k6z-shockapp-cron-7799747f4b-crbcz', 'bm4d8k6z'))->toBe('k8s:bm4d8k6z/app-bm4d8k6z-shockapp-cron')
+        ->and($host->parseKubernetesPod('app-bm4d8k6z-shockapp-6945c7bd54-94dkv', 'bm4d8k6z'))->toBe('k8s:bm4d8k6z/app-bm4d8k6z-shockapp')
+        ->and($host->parseKubernetesPod('web-5d8f7b9c6-x2k4p', null))->toBe('k8s:web');
+});
+
+it('leaves a pod whose name is stable or chosen by hand out of any fleet', function (string $hostname) {
+    expect((new Host)->parseKubernetesPod($hostname, 'shop'))->toBeNull();
+})->with([
+    'a StatefulSet pod' => 'web-0',
+    'a pod named by hand' => 'debug-shell',
+    'a word where the hash goes' => 'shop-web-images-x2k4p',
+]);
+
+it('knows it runs in Kubernetes by the variable every pod gets', function () {
+    $outsideKubernetes = @is_file(Host::KUBERNETES_NAMESPACE_FILE);
+
+    expect(withEnv([Host::KUBERNETES_VARIABLE => '10.96.0.1'], fn () => (new Host)->inKubernetes()))->toBeTrue()
+        ->and(withEnv([Host::KUBERNETES_VARIABLE => null], fn () => (new Host)->inKubernetes()))->toBe($outsideKubernetes);
+});
+
+it('takes the fleet the app sets over the one it finds', function () {
+    config()->set('pingpong-agent.fleet', '  swarm:shop_web  ');
+
+    expect(withEnv([Host::ECS_METADATA_VARIABLE => 'http://169.254.170.2/v4/abc'], fn () => (new Host)->fleet()))->toBe('swarm:shop_web');
+
+    Http::assertNothingSent();
+});
+
 it('knows whether it may write to a socket, and when there is none', function () {
     $path = tempnam(sys_get_temp_dir(), 'pingpong-sock-');
 

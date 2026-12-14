@@ -30,6 +30,14 @@ return [
     'tick_minutes' => env('PINGPONG_TICK_MINUTES', 1),
 
     /*
+     * The stable name of the instances this app runs as, so PingPong keeps
+     * them as one server while each new one gets another hostname. The
+     * Agent finds it by itself on ECS and for a Kubernetes Deployment; set
+     * it on any other platform that replaces its instances on every deploy.
+     */
+    'fleet' => env('PINGPONG_FLEET'),
+
+    /*
      * Health signals the tick carries, one class per signal. Remove one to
      * stop sending it. Checks report their own failure and platform facts
      * leave themselves out, so a collector never needs removing because the

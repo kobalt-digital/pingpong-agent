@@ -36,6 +36,19 @@ class Host
     /** The variable ECS sets in every container of a task (Fargate and EC2). */
     public const ECS_METADATA_VARIABLE = 'ECS_CONTAINER_METADATA_URI_V4';
 
+    /** The variable Kubernetes sets in every container of a pod. */
+    public const KUBERNETES_VARIABLE = 'KUBERNETES_SERVICE_HOST';
+
+    /** Where Kubernetes mounts the namespace of the pod, unless the pod opts out. */
+    public const KUBERNETES_NAMESPACE_FILE = '/var/run/secrets/kubernetes.io/serviceaccount/namespace';
+
+    /**
+     * A pod of a Deployment: `{deployment}-{pod template hash}-{suffix}`,
+     * both random parts in the alphabet Kubernetes uses for them, which has
+     * no vowels so it never spells a word.
+     */
+    private const KUBERNETES_DEPLOYMENT_POD = '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-[bcdfghjklmnpqrstvwxz2456789]{1,10}-[bcdfghjklmnpqrstvwxz2456789]{5}$/';
+
     /** @var array<string, ?string> the fleet per metadata endpoint, asked once per process */
     private static array $fleets = [];
 
@@ -691,21 +704,84 @@ class Host
 
     /**
      * The stable name of the short-lived instances this one belongs to, so
-     * PingPong keeps them as one server: on ECS (Fargate or EC2) the cluster
-     * and the service of the task, `ecs:prod/web`, read from the task
-     * metadata endpoint ECS gives every container. Every task of a service
-     * gets a new hostname and machine id; the service stays. Null on a
-     * machine of its own, and when the endpoint does not answer. Asked once
-     * per process.
+     * PingPong keeps them as one server. Every instance gets a new hostname
+     * and machine id; the fleet stays.
+     *
+     * - `PINGPONG_FLEET` when the app sets it, for a platform the Agent does
+     *   not recognise.
+     * - On ECS (Fargate or EC2) the cluster and the service of the task,
+     *   `ecs:prod/web`, read from the task metadata endpoint ECS gives every
+     *   container. Asked once per process.
+     * - On Kubernetes the namespace and the Deployment of the pod,
+     *   `k8s:shop/web`, read from the pod's name, which is its hostname.
+     *
+     * Null on a machine of its own, when the endpoint does not answer, and
+     * for a pod whose name is stable already (a StatefulSet's `web-0`).
      */
     public function fleet(): ?string
     {
+        $configured = config('pingpong-agent.fleet');
+
+        if (is_string($configured) && trim($configured) !== '') {
+            return mb_substr(trim($configured), 0, self::MAX_FLEET_LENGTH);
+        }
+
+        if ($this->inEcsTask()) {
+            return $this->ecsFleet((string) getenv(self::ECS_METADATA_VARIABLE));
+        }
+
+        if ($this->inKubernetes()) {
+            return $this->parseKubernetesPod((string) gethostname(), $this->read(self::KUBERNETES_NAMESPACE_FILE));
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether this runs inside an ECS task (Fargate or EC2), which sets the
+     * metadata endpoint in every container. Unlike `fleet()` it asks nothing.
+     * Only there does this Agent read the machine itself, since a task cannot
+     * run the machine agent.
+     */
+    public function inEcsTask(): bool
+    {
         $endpoint = getenv(self::ECS_METADATA_VARIABLE);
 
-        if (! is_string($endpoint) || $endpoint === '') {
+        return is_string($endpoint) && $endpoint !== '';
+    }
+
+    /**
+     * Whether this runs in a pod: by the variable Kubernetes sets in every
+     * container, or by the namespace it mounts, which PHP-FPM still sees
+     * when it clears the environment.
+     */
+    public function inKubernetes(): bool
+    {
+        $host = getenv(self::KUBERNETES_VARIABLE);
+
+        return (is_string($host) && $host !== '') || @is_file(self::KUBERNETES_NAMESPACE_FILE);
+    }
+
+    /**
+     * `k8s:{namespace}/{deployment}` from the name of a pod of a Deployment,
+     * or `k8s:{deployment}` when the namespace is unknown. Null for any other
+     * name: a StatefulSet's pod keeps its name, and a pod named by hand has
+     * nothing to strip.
+     */
+    public function parseKubernetesPod(string $hostname, ?string $namespace): ?string
+    {
+        if (preg_match(self::KUBERNETES_DEPLOYMENT_POD, $hostname, $match) !== 1) {
             return null;
         }
 
+        $namespace = trim((string) $namespace);
+        $fleet = $namespace === '' ? "k8s:{$match[1]}" : "k8s:{$namespace}/{$match[1]}";
+
+        return mb_substr($fleet, 0, self::MAX_FLEET_LENGTH);
+    }
+
+    private function ecsFleet(string $endpoint): ?string
+    {
         if (array_key_exists($endpoint, self::$fleets)) {
             return self::$fleets[$endpoint];
         }
@@ -721,17 +797,6 @@ class Host
         }
 
         return self::$fleets[$endpoint] = is_array($task) ? $this->parseEcsTask($task) : null;
-    }
-
-    /**
-     * Whether this runs inside an ECS task (Fargate or EC2), which sets the
-     * metadata endpoint in every container. Unlike `fleet()` it asks nothing.
-     */
-    public function inFleet(): bool
-    {
-        $endpoint = getenv(self::ECS_METADATA_VARIABLE);
-
-        return is_string($endpoint) && $endpoint !== '';
     }
 
     /**

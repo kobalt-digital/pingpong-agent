@@ -6,6 +6,7 @@ All notable changes to `pingpong-agent` will be documented in this file.
 
 ### Added
 
+- **Kubernetes pods as one server.** In a pod of a Deployment the Agent sends `k8s:{namespace}/{deployment}` as its fleet, read from the pod's name, so PingPong keeps every pod of a Deployment as one server instead of a new server per rollout. `PINGPONG_FLEET` names the fleet on any other platform that replaces its instances, and wins over the one the Agent finds. A pod still leaves the machine signals out.
 - **Update history from the machine agent (1.11.0).** Every tick sends the Package changes dpkg logged since the last tick PingPong accepted (`host.package_changes`: install, upgrade, downgrade, remove and purge, with both versions, the machine's time with its UTC offset and who ran it: `unattended-upgrade`, the user apt names, or unknown) and the kernel's `boot_id`, so PingPong records what was installed and when the machine rebooted. A tick PingPong refuses is sent again, a rotated `dpkg.log` loses no line, and a new install starts at the end of the log. Needs PingPong with Update history; older PingPong ignores both keys. ([#39](https://github.com/kobalt-digital/pingpong-agent/issues/39))
 
 ### Fixed

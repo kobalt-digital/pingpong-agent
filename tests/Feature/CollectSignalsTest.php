@@ -50,6 +50,13 @@ it('still reads the machine inside an ECS task, which cannot run the machine age
         ->toBe(['one' => ['value' => 1], 'load' => ['1m' => 0.5]]);
 });
 
+it('leaves the machine out in a Kubernetes pod, whose node other apps share', function () {
+    config()->set('pingpong-agent.signals', [AlwaysOne::class, MachineLoad::class]);
+
+    expect(withEnv([Host::ECS_METADATA_VARIABLE => null, Host::KUBERNETES_VARIABLE => '10.96.0.1'], fn () => app(CollectSignals::class)->execute()))
+        ->toBe(['one' => ['value' => 1]]);
+});
+
 class MachineLoad implements MachineSignal
 {
     public function name(): string
