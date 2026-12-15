@@ -477,7 +477,10 @@ it('names the fleet of a pod whose generated name Kubernetes cut to 63 character
     expect((new Host)->parseKubernetesPod('app-bm4d8k6z-shockapp-daemon-horizon-worker-regular-5775f95d8w2', 'app-bm4d8k6z'))
         ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-regular')
         ->and((new Host)->parseKubernetesPod('app-bm4d8k6z-shockapp-daemon-horizon-worker-regular-5775f9x2k4p', 'app-bm4d8k6z'))
-        ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-regular');
+        ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-regular')
+        // Cut right after the whole ten character hash: its dash went, so the last segment is 15 long.
+        ->and((new Host)->parseKubernetesPod('app-bm4d8k6z-shockapp-daemon-horizon-worker-ocr-5b9f4c7ff8cj2cn', 'app-bm4d8k6z'))
+        ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-ocr');
 });
 
 it('leaves a pod whose name is stable or chosen by hand out of any fleet', function (string $hostname) {
