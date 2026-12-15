@@ -2,6 +2,16 @@
 
 All notable changes to `pingpong-agent` will be documented in this file.
 
+## v1.12.2 - 2026-12-15
+
+### Fixed
+
+- **Pods whose name was cut right after the hash stay in their fleet.** When Kubernetes cuts a generated pod name exactly after the whole ten character pod template hash, only its dash goes and the last segment is 15 characters. Such a pod got no fleet. ([#46](https://github.com/kobalt-digital/pingpong-agent/pull/46))
+
+### Machine agent
+
+- The phar names release 1.12.2. Nothing else changed in it.
+
 ## Unreleased
 
 ### Added
