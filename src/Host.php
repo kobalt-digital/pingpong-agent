@@ -53,9 +53,10 @@ class Host
      * A pod of a Deployment whose name came out too long: Kubernetes cuts
      * `{deployment}-{pod template hash}-` to 58 characters and adds the five
      * character suffix, so the name is 63 long and the cut hash runs into the
-     * suffix without a dash.
+     * suffix without a dash: 1 to 10 characters of hash, or the whole hash
+     * when only its dash was cut, then the five of the suffix.
      */
-    private const KUBERNETES_SHORTENED_DEPLOYMENT_POD = '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-[bcdfghjklmnpqrstvwxz2456789]{6,14}$/';
+    private const KUBERNETES_SHORTENED_DEPLOYMENT_POD = '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-[bcdfghjklmnpqrstvwxz2456789]{6,15}$/';
 
     /** The length Kubernetes cuts a generated pod name to. */
     private const KUBERNETES_MAX_POD_NAME_LENGTH = 63;
