@@ -39,7 +39,7 @@ class CollectSignals
 
             /* The machine agent reads the machine, once for every app on it;
                only an ECS task, which cannot run it, still reads its own. */
-            if (is_a($collectorClass, MachineSignal::class, true) && ! $this->host->inFleet()) {
+            if (is_a($collectorClass, MachineSignal::class, true) && ! $this->host->inEcsTask()) {
                 continue;
             }
 

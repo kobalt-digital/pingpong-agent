@@ -45,16 +45,16 @@ class FakeHost extends Host
         ],
         private ?string $fleet = null,
         private ?int $updatesStamp = 1763328600,
-        private ?bool $inFleet = null,
+        private ?bool $inEcsTask = null,
         private array $sockets = [],
         private array $files = [],
         private array $realpaths = [],
     ) {}
 
     /** As set, else as the real one: by the ECS variable. */
-    public function inFleet(): bool
+    public function inEcsTask(): bool
     {
-        return $this->inFleet ?? ($this->fleet !== null || parent::inFleet());
+        return $this->inEcsTask ?? (str_starts_with((string) $this->fleet, 'ecs:') || parent::inEcsTask());
     }
 
     /** apt's answer: the packages as set, counted, else as the update counts say. */
