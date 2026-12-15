@@ -473,12 +473,21 @@ it('names a Kubernetes pod\'s fleet by its namespace and Deployment, so every ne
         ->and($host->parseKubernetesPod('web-5d8f7b9c6-x2k4p', null))->toBe('k8s:web');
 });
 
+it('names the fleet of a pod whose generated name Kubernetes cut to 63 characters', function () {
+    expect((new Host)->parseKubernetesPod('app-bm4d8k6z-shockapp-daemon-horizon-worker-regular-5775f95d8w2', 'app-bm4d8k6z'))
+        ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-regular')
+        ->and((new Host)->parseKubernetesPod('app-bm4d8k6z-shockapp-daemon-horizon-worker-regular-5775f9x2k4p', 'app-bm4d8k6z'))
+        ->toBe('k8s:app-bm4d8k6z/app-bm4d8k6z-shockapp-daemon-horizon-worker-regular');
+});
+
 it('leaves a pod whose name is stable or chosen by hand out of any fleet', function (string $hostname) {
     expect((new Host)->parseKubernetesPod($hostname, 'shop'))->toBeNull();
 })->with([
     'a StatefulSet pod' => 'web-0',
     'a pod named by hand' => 'debug-shell',
     'a word where the hash goes' => 'shop-web-images-x2k4p',
+    'a long name not cut by Kubernetes' => 'shop-web-images-and-a-very-long-name-of-a-pod-made-by-hand-x2kp',
+    'a long word where the hash goes' => 'app-bm4d8k6z-shockapp-daemon-horizon-worker-regular-everythings',
 ]);
 
 it('knows it runs in Kubernetes by the variable every pod gets', function () {
