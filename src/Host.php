@@ -49,6 +49,17 @@ class Host
      */
     private const KUBERNETES_DEPLOYMENT_POD = '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-[bcdfghjklmnpqrstvwxz2456789]{1,10}-[bcdfghjklmnpqrstvwxz2456789]{5}$/';
 
+    /**
+     * A pod of a Deployment whose name came out too long: Kubernetes cuts
+     * `{deployment}-{pod template hash}-` to 58 characters and adds the five
+     * character suffix, so the name is 63 long and the cut hash runs into the
+     * suffix without a dash.
+     */
+    private const KUBERNETES_SHORTENED_DEPLOYMENT_POD = '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-[bcdfghjklmnpqrstvwxz2456789]{6,14}$/';
+
+    /** The length Kubernetes cuts a generated pod name to. */
+    private const KUBERNETES_MAX_POD_NAME_LENGTH = 63;
+
     /** @var array<string, ?string> the fleet per metadata endpoint, asked once per process */
     private static array $fleets = [];
 
@@ -770,7 +781,10 @@ class Host
      */
     public function parseKubernetesPod(string $hostname, ?string $namespace): ?string
     {
-        if (preg_match(self::KUBERNETES_DEPLOYMENT_POD, $hostname, $match) !== 1) {
+        $matched = preg_match(self::KUBERNETES_DEPLOYMENT_POD, $hostname, $match) === 1
+            || (strlen($hostname) === self::KUBERNETES_MAX_POD_NAME_LENGTH && preg_match(self::KUBERNETES_SHORTENED_DEPLOYMENT_POD, $hostname, $match) === 1);
+
+        if (! $matched) {
             return null;
         }
 
