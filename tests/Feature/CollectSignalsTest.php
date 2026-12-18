@@ -160,7 +160,7 @@ it('sends signals as an empty object when nothing was collected', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
     config()->set('pingpong-agent.signals', [AlwaysNull::class]);
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     $this->artisan('pingpong:ping')->assertSuccessful();
 
@@ -171,7 +171,7 @@ it('sends collected signals in the tick', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
     config()->set('pingpong-agent.signals', [AlwaysOne::class]);
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     $this->artisan('pingpong:ping')->assertSuccessful();
 

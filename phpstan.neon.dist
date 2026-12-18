@@ -2,6 +2,7 @@ parameters:
     level: 10
     paths:
         - src
+        - waakr
         - config
         - machine/src
         - machine/bin/pingpong-machine

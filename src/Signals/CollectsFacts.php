@@ -12,7 +12,7 @@ trait CollectsFacts
     }
 
     /**
-     * PingPong stores an error in a 255 character column.
+     * Waakr stores an error in a 255 character column.
      */
     private function error(string $message): string
     {

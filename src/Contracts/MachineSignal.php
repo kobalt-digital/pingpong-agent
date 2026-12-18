@@ -7,6 +7,6 @@ namespace KobaltDigital\PingPong\Contracts;
  * pressure, the disk and the host facts. The machine agent sends those once
  * per machine, so the Laravel agent leaves them out, except inside an ECS
  * task: a container cannot run the machine agent, and its own readings are
- * all PingPong gets of the task.
+ * all Waakr gets of the task.
  */
 interface MachineSignal extends Collector {}

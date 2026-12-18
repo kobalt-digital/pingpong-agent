@@ -142,7 +142,7 @@ class Queue implements Collector
         try {
             return $this->countPending($database, $table);
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not read the queue backlog.', [
+            Log::warning('Waakr Agent could not read the queue backlog.', [
                 'exception' => $exception->getMessage(),
             ]);
 

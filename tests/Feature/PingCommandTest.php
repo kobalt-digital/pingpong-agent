@@ -19,12 +19,12 @@ use KobaltDigital\PingPong\InstalledPackages;
 use KobaltDigital\PingPong\Tests\Fakes\FakeHost;
 use KobaltDigital\PingPong\Tests\Fakes\FakeInstalledPackages;
 
-const TICK_URL = 'https://pingpong.kobaltdigital.nl/api/agent/tick';
+const TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
 function scheduledPings(): array
 {
     return collect(app(Schedule::class)->events())
-        ->filter(fn (Event $event) => str_contains($event->command, 'pingpong:ping'))
+        ->filter(fn (Event $event) => str_contains($event->command, 'waakr:ping') || str_contains($event->command, 'pingpong:ping'))
         ->values()
         ->all();
 }
@@ -35,6 +35,7 @@ it('runs the ping every minute in the foreground without overlapping, even in ma
     $pings = scheduledPings();
 
     expect($pings)->toHaveCount(1)
+        ->and($pings[0]->command)->toContain('waakr:ping')
         ->and($pings[0]->expression)->toBe('* * * * *')
         ->and($pings[0]->withoutOverlapping)->toBeTrue()
         ->and($pings[0]->runInBackground)->toBeFalse()
@@ -80,7 +81,7 @@ it('tells PingPong the interval in the tick', function () {
 
     Http::fake([TICK_URL => Http::response()]);
 
-    $this->artisan('pingpong:ping')->assertSuccessful();
+    $this->artisan('waakr:ping')->assertSuccessful();
 
     Http::assertSent(fn (Request $request) => $request['tick_minutes'] === 5);
 });
@@ -192,4 +193,54 @@ it('reports a failing check in the tick instead of failing', function () {
 
     Http::assertSent(fn (Request $request) => $request['signals']['database']['reachable'] === false
         && $request['signals']['failed_jobs']['new'] === null);
+});
+
+it('accepts existing Agent settings and prefers the Waakr setting for each option', function (): void {
+    config()->set('pingpong-agent', []);
+    $settings = withEnv([
+        'PINGPONG_KEY' => 'original',
+        'PINGPONG_FLEET' => 'production',
+        'PINGPONG_TICK_MINUTES' => '5',
+        'PINGPONG_ENDPOINT' => 'https://legacy.example',
+        'WAAKR_KEY' => 'rotated',
+        'WAAKR_ENABLED' => 'false',
+        'WAAKR_TICK_MINUTES' => '15',
+    ], fn () => require __DIR__.'/../../config/waakr-agent.php');
+
+    expect($settings)->toMatchArray([
+        'key' => 'rotated',
+        'enabled' => false,
+        'tick_minutes' => '15',
+        'fleet' => 'production',
+        'endpoint' => 'https://legacy.example',
+    ]);
+});
+
+it('uses runtime Waakr settings alongside existing options and prefers the new key', function (): void {
+    config()->set('pingpong-agent.key', 'previous');
+    config()->set('pingpong-agent.tick_minutes', 5);
+    config()->set('waakr-agent.key', 'rotated');
+    config()->set('waakr-agent.signals', []);
+    config()->set('waakr-agent.endpoint', 'https://custom.example');
+    Http::fake(['https://custom.example/api/agent/tick' => Http::response()]);
+
+    $this->artisan('waakr:ping')->assertSuccessful();
+
+    Http::assertSentCount(1);
+    $request = Http::recorded()->sole()[0];
+    expect($request->hasHeader('Authorization', 'Bearer rotated'))->toBeTrue()
+        ->and($request['tick_minutes'])->toBe(5)
+        ->and(json_decode($request->body())->signals)->toEqual(new stdClass);
+});
+
+it('keeps a published configuration and sends one tick with the original command', function (): void {
+    config()->set('pingpong-agent', ['signals' => [], 'key' => 'original', 'endpoint' => 'https://legacy.example']);
+    config()->set('pingpong-agent', require __DIR__.'/../../config/waakr-agent.php');
+    Http::fake(['https://legacy.example/api/agent/tick' => Http::response()]);
+
+    $this->artisan('pingpong:ping')->assertSuccessful();
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer original'));
+    expect(config('pingpong-agent.signals'))->toBe([]);
 });

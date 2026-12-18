@@ -15,10 +15,10 @@ class Host
 {
     public const DF_TIMEOUT_SECONDS = 2;
 
-    /** The longest operating system name or kernel release PingPong keeps. */
+    /** The longest operating system name or kernel release Waakr keeps. */
     public const MAX_NAME_LENGTH = 100;
 
-    /** The most packages that asked for a reboot PingPong keeps. */
+    /** The most packages that asked for a reboot Waakr keeps. */
     public const MAX_REBOOT_PACKAGES = 50;
 
     /** The most pending updates sent by name. */
@@ -30,7 +30,7 @@ class Host
     /** How long the ECS task metadata endpoint may take; it answers locally. */
     public const ECS_METADATA_TIMEOUT_SECONDS = 1;
 
-    /** The longest fleet name PingPong keeps. */
+    /** The longest fleet name Waakr keeps. */
     public const MAX_FLEET_LENGTH = 255;
 
     /** The variable ECS sets in every container of a task (Fargate and EC2). */
@@ -198,7 +198,7 @@ class Host
     }
 
     /**
-     * Jiffies since boot from the line that adds up every CPU, so PingPong
+     * Jiffies since boot from the line that adds up every CPU, so Waakr
      * takes the difference between two ticks.
      *
      * @return array{user: int, nice: int, system: int, idle: int, iowait: int, irq: int, softirq: int, steal: int}|null
@@ -716,10 +716,10 @@ class Host
 
     /**
      * The stable name of the short-lived instances this one belongs to, so
-     * PingPong keeps them as one server. Every instance gets a new hostname
+     * Waakr keeps them as one server. Every instance gets a new hostname
      * and machine id; the fleet stays.
      *
-     * - `PINGPONG_FLEET` when the app sets it, for a platform the Agent does
+     * - `WAAKR_FLEET` when the app sets it, for a platform the Agent does
      *   not recognise.
      * - On ECS (Fargate or EC2) the cluster and the service of the task,
      *   `ecs:prod/web`, read from the task metadata endpoint ECS gives every
@@ -732,7 +732,7 @@ class Host
      */
     public function fleet(): ?string
     {
-        $configured = config('pingpong-agent.fleet');
+        $configured = config(Configuration::agentPath('fleet'));
 
         if (is_string($configured) && trim($configured) !== '') {
             return mb_substr(trim($configured), 0, self::MAX_FLEET_LENGTH);
@@ -957,7 +957,7 @@ class Host
         ];
     }
 
-    /** Trimmed and cut to what PingPong stores, null when nothing is left. */
+    /** Trimmed and cut to what Waakr stores, null when nothing is left. */
     private function limited(string $value): ?string
     {
         $value = trim(mb_substr(trim($value), 0, self::MAX_NAME_LENGTH));

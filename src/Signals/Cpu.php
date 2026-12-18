@@ -6,7 +6,7 @@ use KobaltDigital\PingPong\Contracts\MachineSignal;
 use KobaltDigital\PingPong\Host;
 
 /**
- * CPU time since boot, in jiffies. PingPong takes the difference between two
+ * CPU time since boot, in jiffies. Waakr takes the difference between two
  * ticks of the same server.
  */
 class Cpu implements MachineSignal

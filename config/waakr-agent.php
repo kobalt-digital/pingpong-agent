@@ -2,40 +2,42 @@
 
 use KobaltDigital\PingPong\Signals;
 
+$legacy = config()->array('pingpong-agent', []);
+
 return [
 
     /*
      * Switch the Agent off without removing the key. It is also silent
      * while the app runs its unit tests, whatever this says.
      */
-    'enabled' => env('PINGPONG_ENABLED', true),
+    'enabled' => env('WAAKR_ENABLED', $legacy['enabled'] ?? env('PINGPONG_ENABLED', true)),
 
     /*
-     * Where PingPong lives. Only change this to point an app at a local or
-     * staging PingPong.
+     * Where Waakr lives. Only change this to point an app at a local or
+     * staging Waakr.
      */
-    'endpoint' => env('PINGPONG_ENDPOINT', 'https://pingpong.kobaltdigital.nl'),
+    'endpoint' => env('WAAKR_ENDPOINT', $legacy['endpoint'] ?? env('PINGPONG_ENDPOINT', 'https://api.waakr.com')),
 
     /*
      * The Agent key of this app's Monitor, shown once when it is created in
-     * PingPong. Without a key the Agent sends nothing and schedules nothing.
+     * Waakr. Without a key the Agent sends nothing and schedules nothing.
      */
-    'key' => env('PINGPONG_KEY'),
+    'key' => env('WAAKR_KEY', $legacy['key'] ?? env('PINGPONG_KEY')),
 
     /*
      * How often the scheduler sends a tick, in minutes. Must divide 60, so
      * 1, 2, 3, 4, 5, 6, 10, 12, 15, 20 or 30. Any other value ticks every
      * minute.
      */
-    'tick_minutes' => env('PINGPONG_TICK_MINUTES', 1),
+    'tick_minutes' => env('WAAKR_TICK_MINUTES', $legacy['tick_minutes'] ?? env('PINGPONG_TICK_MINUTES', 1)),
 
     /*
-     * The stable name of the instances this app runs as, so PingPong keeps
+     * The stable name of the instances this app runs as, so Waakr keeps
      * them as one server while each new one gets another hostname. The
      * Agent finds it by itself on ECS and for a Kubernetes Deployment; set
      * it on any other platform that replaces its instances on every deploy.
      */
-    'fleet' => env('PINGPONG_FLEET'),
+    'fleet' => env('WAAKR_FLEET', $legacy['fleet'] ?? env('PINGPONG_FLEET')),
 
     /*
      * Health signals the tick carries, one class per signal. Remove one to
@@ -43,7 +45,7 @@ return [
      * leave themselves out, so a collector never needs removing because the
      * server lacks something.
      */
-    'signals' => [
+    'signals' => $legacy['signals'] ?? [
         Signals\Database::class,
         Signals\Cache::class,
         Signals\Disk::class,

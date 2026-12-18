@@ -9,7 +9,7 @@ use KobaltDigital\PingPong\Delivery\Failure;
 use KobaltDigital\PingPong\Delivery\FailureKind;
 use KobaltDigital\PingPong\Transport;
 
-const CONNECTIVITY_TICK_URL = 'https://pingpong.kobaltdigital.nl/api/agent/tick';
+const CONNECTIVITY_TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
 beforeEach(function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
@@ -37,7 +37,7 @@ it('leaves connectivity out of a tick when PingPong was reachable all along', fu
 
 it('tells PingPong in the first delivered tick how long it was unreachable and why', function () {
     Http::fake([
-        'https://pingpong.kobaltdigital.nl/api/agent/check-in' => Http::failedConnection('cURL error 28: Operation timed out after 5001 milliseconds with 0 bytes received'),
+        'https://api.waakr.com/api/agent/check-in' => Http::failedConnection('cURL error 28: Operation timed out after 5001 milliseconds with 0 bytes received'),
         CONNECTIVITY_TICK_URL => Http::sequence()
             // The Transport retries a DNS failure once, so it fails twice.
             ->pushFailedConnection('cURL error 28: Resolving timed out after 5000 milliseconds')
@@ -107,7 +107,7 @@ it('keeps counting when the tick that carries the gap fails too', function () {
 it('counts failures to reach any endpoint', function (string $path) {
     Http::fake([
         CONNECTIVITY_TICK_URL => Http::response(),
-        'https://pingpong.kobaltdigital.nl/*' => Http::failedConnection('cURL error 7: Failed to connect'),
+        'https://api.waakr.com/*' => Http::failedConnection('cURL error 7: Failed to connect'),
     ]);
 
     app(Transport::class)->send($path, []);
@@ -123,7 +123,7 @@ it('counts failures to reach any endpoint', function (string $path) {
 it('counts a rate limited request', function () {
     Http::fake([
         CONNECTIVITY_TICK_URL => Http::response(),
-        'https://pingpong.kobaltdigital.nl/*' => Http::response(status: 429),
+        'https://api.waakr.com/*' => Http::response(status: 429),
     ]);
 
     app(Transport::class)->send('api/agent/check-in', []);
@@ -132,7 +132,7 @@ it('counts a rate limited request', function () {
 });
 
 it('does not count a request PingPong rejected, since it reached PingPong', function (int $status) {
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::response(status: $status)]);
+    Http::fake(['https://api.waakr.com/*' => Http::response(status: $status)]);
 
     app(Transport::class)->send('api/agent/check-in', []);
 
@@ -186,7 +186,7 @@ it('keeps the state in a file per server under storage', function () {
 it('never throws when the state cannot be stored', function () {
     useUnwritableStorage();
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::failedConnection('cURL error 7: Failed to connect')]);
+    Http::fake(['https://api.waakr.com/*' => Http::failedConnection('cURL error 7: Failed to connect')]);
 
     expect(app(Transport::class)->send('api/agent/check-in', []))->toBeFalse()
         ->and(app(SendTick::class)->execute())->toBeFalse();

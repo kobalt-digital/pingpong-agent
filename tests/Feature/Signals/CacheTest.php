@@ -48,7 +48,7 @@ it('probes the cache even while the tick holds its overlap lock', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
     $ping = collect(app(Schedule::class)->events())
-        ->first(fn (Event $event) => str_contains($event->command, 'pingpong:ping'));
+        ->first(fn (Event $event) => str_contains($event->command, 'waakr:ping'));
 
     expect($ping->mutex->create($ping))->toBeTrue();
 

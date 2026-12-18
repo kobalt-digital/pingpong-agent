@@ -112,7 +112,7 @@ class Pm2 implements Collector
     }
 
     /**
-     * An entry without an id, a name or a status is not a process PingPong
+     * An entry without an id, a name or a status is not a process Waakr
      * can judge, so it is left out.
      *
      * @return array{id: int, name: string, status: string, restarts: int, uptime_seconds: ?int, memory_bytes: ?int}|null

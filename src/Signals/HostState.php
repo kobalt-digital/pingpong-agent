@@ -9,7 +9,7 @@ use Throwable;
 
 /**
  * How long the machine has been up, whether it waits for a reboot and which
- * package updates wait, so PingPong can tell a server that needs care.
+ * package updates wait, so Waakr can tell a server that needs care.
  *
  * Ubuntu's update-notifier counts the updates. Where it does not run
  * (Debian, a minimal Ubuntu) apt counts them. The updates by name come from

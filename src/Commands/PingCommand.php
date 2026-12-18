@@ -8,23 +8,25 @@ use KobaltDigital\PingPong\Transport;
 
 class PingCommand extends Command
 {
-    protected $signature = 'pingpong:ping';
+    protected $signature = 'waakr:ping';
 
-    protected $description = 'Tell PingPong that the scheduler of this app is alive';
+    protected $aliases = ['pingpong:ping'];
+
+    protected $description = 'Tell Waakr that the scheduler of this app is alive';
 
     /**
-     * Always succeeds: a PingPong outage should not show up as a failing task
-     * in the host app. PingPong notices the missing tick by itself.
+     * Always succeeds: a Waakr outage should not show up as a failing task
+     * in the host app. Waakr notices the missing tick by itself.
      */
     public function handle(Transport $transport, SendTick $sendTick): int
     {
         if (! $transport->shouldSend()) {
-            $this->components->warn('PingPong Agent is off (no key, disabled or running tests), nothing sent.');
+            $this->components->warn('Waakr Agent is off (no key, disabled or running tests), nothing sent.');
 
             return self::SUCCESS;
         }
 
-        $this->components->info('Sending tick to PingPong...');
+        $this->components->info('Sending tick to Waakr...');
 
         $sendTick->execute()
             ? $this->components->info('Tick delivered.')

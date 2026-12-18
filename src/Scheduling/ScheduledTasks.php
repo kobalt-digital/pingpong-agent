@@ -15,14 +15,14 @@ class ScheduledTasks
     public const SLUG_MAX_LENGTH = 100;
 
     /**
-     * PingPong treats the tick as a built in task of its own.
+     * Waakr treats the tick as a built in task of its own.
      */
     public const PING_SLUG = 'pingpong-ping';
 
     public function __construct(private TaskOverrides $overrides) {}
 
     /**
-     * Null for what PingPong does not follow: sub minute tasks, closures
+     * Null for what Waakr does not follow: sub minute tasks, closures
      * without a name and the Agent's own ping.
      */
     public function find(Event $event): ?ScheduledTask
@@ -37,7 +37,7 @@ class ScheduledTasks
 
         $slug = $this->slug($command ?? $event->description);
 
-        if ($slug === null || $slug === self::PING_SLUG) {
+        if ($slug === null || $slug === self::PING_SLUG || $command === 'waakr:ping') {
             return null;
         }
 
@@ -46,7 +46,7 @@ class ScheduledTasks
         try {
             $timezone = $this->timezone($event);
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not read a scheduled task timezone.', [
+            Log::warning('Waakr Agent could not read a scheduled task timezone.', [
                 'exception' => $exception->getMessage(),
             ]);
 
