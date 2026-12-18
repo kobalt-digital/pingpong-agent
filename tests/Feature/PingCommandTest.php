@@ -16,8 +16,10 @@ use KobaltDigital\PingPong\Delivery\Failure;
 use KobaltDigital\PingPong\Delivery\FailureKind;
 use KobaltDigital\PingPong\Host;
 use KobaltDigital\PingPong\InstalledPackages;
+use KobaltDigital\PingPong\PingPongServiceProvider;
 use KobaltDigital\PingPong\Tests\Fakes\FakeHost;
 use KobaltDigital\PingPong\Tests\Fakes\FakeInstalledPackages;
+use KobaltDigital\PingPong\Transport;
 
 const TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
@@ -231,6 +233,16 @@ it('uses runtime Waakr settings alongside existing options and prefers the new k
     expect($request->hasHeader('Authorization', 'Bearer rotated'))->toBeTrue()
         ->and($request['tick_minutes'])->toBe(5)
         ->and(json_decode($request->body())->signals)->toEqual(new stdClass);
+});
+
+it('respects a provider disabling Waakr when booting from cached configuration', function (): void {
+    config()->set('pingpong-agent.key', 'original');
+    config()->set('waakr-agent.enabled', false);
+    app()->instance('config_loaded_from_cache', true);
+
+    (new PingPongServiceProvider(app()))->packageRegistered();
+
+    expect(app(Transport::class)->shouldSend())->toBeFalse();
 });
 
 it('keeps a published configuration and sends one tick with the original command', function (): void {

@@ -6,9 +6,6 @@ use InvalidArgumentException;
 
 class Configuration
 {
-    /** @param  array<mixed>  $initial */
-    public function __construct(private readonly array $initial = []) {}
-
     /**
      * Both names start with the same settings. If the host app changes one at
      * runtime, read that value. A Waakr override wins when it changes both.
@@ -17,7 +14,7 @@ class Configuration
     {
         $current = "waakr-agent.{$option}";
         $original = "pingpong-agent.{$option}";
-        $initial = app(self::class)->initial[$option] ?? null;
+        $initial = config("waakr-agent-initial.{$option}");
 
         return config($current) === $initial && config($original) !== $initial ? $original : $current;
     }

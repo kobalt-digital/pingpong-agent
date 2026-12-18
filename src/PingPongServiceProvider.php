@@ -33,9 +33,10 @@ class PingPongServiceProvider extends PackageServiceProvider
         if (! $this->app->configurationIsCached()) {
             $this->mergeConfigFrom(__DIR__.'/../config/waakr-agent.php', 'waakr-agent');
             config()->set('pingpong-agent', config()->array('waakr-agent'));
+            // Cache the shared starting values before application providers override either name.
+            config()->set('waakr-agent-initial', config()->array('waakr-agent'));
         }
 
-        $this->app->instance(Configuration::class, new Configuration(config()->array('waakr-agent', [])));
         $this->app->singleton(ReportScheduledTasks::class);
         $this->app->singleton(TaskOverrides::class);
 
