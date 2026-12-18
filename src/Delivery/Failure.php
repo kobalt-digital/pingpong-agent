@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Why a request did not reach PingPong, as the tick reports it afterwards.
+ * Why a request did not reach Waakr, as the tick reports it afterwards.
  */
 readonly class Failure
 {
@@ -24,7 +24,7 @@ readonly class Failure
     /**
      * Null for an exception that did not come from the HTTP client, such as
      * a malformed configuration, or for a request Guzzle could not build,
-     * such as a message that is not UTF-8: PingPong may be reachable all
+     * such as a message that is not UTF-8: Waakr may be reachable all
      * along, and sending the same request again fails the same way.
      */
     public static function fromException(Throwable $exception): ?self

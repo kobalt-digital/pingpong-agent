@@ -10,7 +10,7 @@ use KobaltDigital\PingPong\Scheduling\ReportScheduledTasks;
 use KobaltDigital\PingPong\Transport;
 
 /**
- * Replays kept Check-ins oldest first, unchanged, so PingPong files each
+ * Replays kept Check-ins oldest first, unchanged, so Waakr files each
  * under the run id and time it happened. Bounded per tick, since the tick
  * runs in the scheduler and the rest waits for the next one.
  */
@@ -50,7 +50,7 @@ class FlushOutbox
         }
 
         if ($replayed > 0) {
-            Log::info("PingPong Agent replayed {$replayed} Check-ins it kept while PingPong was unreachable.");
+            Log::info("Waakr Agent replayed {$replayed} Check-ins it kept while Waakr was unreachable.");
         }
 
         return $replayed;

@@ -28,12 +28,12 @@ class TickInterval
      */
     private function configuredMinutes(): int
     {
-        $configured = config('pingpong-agent.tick_minutes', self::DEFAULT_MINUTES);
+        $configured = config(Configuration::agentPath('tick_minutes'), self::DEFAULT_MINUTES);
 
         $minutes = filter_var($configured, FILTER_VALIDATE_INT);
 
         if ($minutes === false || $minutes < 1 || 60 % $minutes !== 0) {
-            Log::warning('PingPong Agent ignores tick_minutes; it must divide 60. Ticking every minute.', [
+            Log::warning('Waakr Agent ignores tick_minutes; it must divide 60. Ticking every minute.', [
                 'configured' => $configured,
             ]);
 

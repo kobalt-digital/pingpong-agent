@@ -35,8 +35,14 @@ jobs:
             exit 1
           fi
 
+      - name: Give both installers the same verified binary
+        working-directory: machine/dist
+        run: |
+          cp pingpong-machine.phar waakr-machine.phar
+          sha256sum waakr-machine.phar > waakr-machine.phar.sha256
+
       - name: Attach the phar to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" machine/dist/pingpong-machine.phar machine/dist/pingpong-machine.phar.sha256 --clobber
+        run: gh release upload "$TAG" machine/dist/pingpong-machine.phar machine/dist/pingpong-machine.phar.sha256 machine/dist/waakr-machine.phar machine/dist/waakr-machine.phar.sha256 --clobber

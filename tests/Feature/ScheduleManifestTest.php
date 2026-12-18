@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use KobaltDigital\PingPong\Scheduling\ScheduledTasks;
 
-const MANIFEST_TICK_URL = 'https://pingpong.kobaltdigital.nl/api/agent/tick';
+const MANIFEST_TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
 beforeEach(function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');

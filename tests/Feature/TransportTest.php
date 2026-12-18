@@ -23,7 +23,7 @@ it('reports malformed transport configuration without sending', function (string
 it('posts the payload with the bearer key, schema and server to the production endpoint by default', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', ['agent_version' => '0.1.0']);
 
@@ -47,7 +47,7 @@ it('names the fleet an ECS task belongs to with every request', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
     app()->instance(Host::class, new FakeHost(fleet: 'ecs:prod/sproutmoney-web'));
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     app(Transport::class)->send('api/agent/tick', []);
 
@@ -58,7 +58,7 @@ it('sends a machine id of null when the host has none', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
     app()->instance(Host::class, new FakeHost(machineId: null));
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     app(Transport::class)->send('api/agent/tick', []);
 
@@ -70,7 +70,7 @@ it('sends an os name and kernel of null when the host cannot tell', function () 
     config()->set('pingpong-agent.key', 'pp_agent_test');
     app()->instance(Host::class, new FakeHost(osName: null, kernel: null));
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response()]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response()]);
 
     app(Transport::class)->send('api/agent/tick', []);
 
@@ -94,7 +94,7 @@ it('posts to the configured endpoint', function () {
 it('sends nothing without a key', function () {
     config()->set('pingpong-agent.key', null);
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::response()]);
+    Http::fake(['https://api.waakr.com/*' => Http::response()]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -107,7 +107,7 @@ it('sends nothing when disabled', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
     config()->set('pingpong-agent.enabled', false);
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::response()]);
+    Http::fake(['https://api.waakr.com/*' => Http::response()]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -121,7 +121,7 @@ it('sends nothing while the app runs its unit tests, even with a key', function 
 
     app()['env'] = 'testing';
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::response()]);
+    Http::fake(['https://api.waakr.com/*' => Http::response()]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -135,7 +135,7 @@ it('gives up after 5 seconds', function () {
 
     $timeout = null;
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => function (Request $request, array $options) use (&$timeout) {
+    Http::fake(['https://api.waakr.com/api/agent/tick' => function (Request $request, array $options) use (&$timeout) {
         $timeout = $options['timeout'];
 
         return Http::response();
@@ -149,7 +149,7 @@ it('gives up after 5 seconds', function () {
 it('swallows a connection error', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => fn () => throw new ConnectionException('cURL error 28: Operation timed out')]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => fn () => throw new ConnectionException('cURL error 28: Operation timed out')]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -161,7 +161,7 @@ it('retries a DNS failure once with the same check-in payload', function (string
 
     $attempts = [];
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/check-in' => function (Request $request, array $options) use (&$attempts, $error) {
+    Http::fake(['https://api.waakr.com/api/agent/check-in' => function (Request $request, array $options) use (&$attempts, $error) {
         $attempts[] = ['payload' => $request->data(), 'options' => $options];
 
         if (count($attempts) === 1) {
@@ -191,7 +191,7 @@ it('stops after two failed DNS attempts without throwing', function () {
 
     $attempts = 0;
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/check-in' => function () use (&$attempts) {
+    Http::fake(['https://api.waakr.com/api/agent/check-in' => function () use (&$attempts) {
         $attempts++;
 
         throw new ConnectionException('cURL error 28: Resolving timed out');
@@ -206,7 +206,7 @@ it('does not retry a timeout after connecting because the payload may have arriv
 
     $attempts = 0;
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => function () use (&$attempts) {
+    Http::fake(['https://api.waakr.com/api/agent/tick' => function () use (&$attempts) {
         $attempts++;
 
         throw new ConnectionException('cURL error 28: Operation timed out after 5001 milliseconds');
@@ -221,7 +221,7 @@ it('subtracts time spent resolving from the retry timeout', function () {
 
     $timeouts = [];
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/check-in' => function (Request $request, array $options) use (&$timeouts) {
+    Http::fake(['https://api.waakr.com/api/agent/check-in' => function (Request $request, array $options) use (&$timeouts) {
         $timeouts[] = $options['timeout'];
 
         if (count($timeouts) === 1) {
@@ -244,7 +244,7 @@ it('does not retry a DNS failure after the request budget is exhausted', functio
 
     $attempts = 0;
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/check-in' => function () use (&$attempts) {
+    Http::fake(['https://api.waakr.com/api/agent/check-in' => function () use (&$attempts) {
         $attempts++;
         usleep(5_010_000);
 
@@ -258,7 +258,7 @@ it('does not retry a DNS failure after the request budget is exhausted', functio
 it('swallows a server error', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response(status: 500)]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response(status: 500)]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -268,7 +268,7 @@ it('swallows a server error', function () {
 it('skips without retrying when rate limited', function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/api/agent/tick' => Http::response(status: 429, headers: ['Retry-After' => '30'])]);
+    Http::fake(['https://api.waakr.com/api/agent/tick' => Http::response(status: 429, headers: ['Retry-After' => '30'])]);
 
     $delivered = app(Transport::class)->send('api/agent/tick', []);
 
@@ -307,7 +307,7 @@ it('follows a redirected endpoint with the POST, body and key intact, and says w
             'agent_version' => '0.1.0',
         ]);
 
-    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message) => $message === 'PingPong endpoint redirected to https://pingpong.test; set PINGPONG_ENDPOINT to that URL (usually https).');
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message) => $message === 'Waakr endpoint redirected to https://pingpong.test; set WAAKR_ENDPOINT to that URL (usually https).');
 })->with([301, 302, 307, 308]);
 
 it('does not hand the key to a redirect onto another host', function () {

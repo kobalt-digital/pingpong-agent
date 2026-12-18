@@ -4,6 +4,7 @@ namespace KobaltDigital\PingPong\Actions;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Log;
+use KobaltDigital\PingPong\Configuration;
 use KobaltDigital\PingPong\Contracts\Collector;
 use KobaltDigital\PingPong\Contracts\MachineSignal;
 use KobaltDigital\PingPong\Host;
@@ -21,9 +22,9 @@ class CollectSignals
         $signals = [];
 
         try {
-            $collectors = config()->array('pingpong-agent.signals', []);
+            $collectors = config()->array(Configuration::agentPath('signals'), []);
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not read the signal configuration.', [
+            Log::warning('Waakr Agent could not read the signal configuration.', [
                 'exception' => $exception->getMessage(),
             ]);
 
@@ -32,7 +33,7 @@ class CollectSignals
 
         foreach ($collectors as $collectorClass) {
             if (! is_string($collectorClass) || ! is_a($collectorClass, Collector::class, true)) {
-                Log::warning('PingPong Agent ignores a signal that does not implement Collector.');
+                Log::warning('Waakr Agent ignores a signal that does not implement Collector.');
 
                 continue;
             }
@@ -83,7 +84,7 @@ class CollectSignals
             $signal = $collector->collect();
             $name = $collector->name();
         } catch (Throwable $exception) {
-            Log::warning("PingPong Agent could not collect a signal with {$collectorClass}.", [
+            Log::warning("Waakr Agent could not collect a signal with {$collectorClass}.", [
                 'exception' => $exception->getMessage(),
             ]);
 

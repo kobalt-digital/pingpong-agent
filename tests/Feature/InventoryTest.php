@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Http;
 use KobaltDigital\PingPong\Inventory;
 
-const INVENTORY_TICK_URL = 'https://pingpong.kobaltdigital.nl/api/agent/tick';
+const INVENTORY_TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
 beforeEach(function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');

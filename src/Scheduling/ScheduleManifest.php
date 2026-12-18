@@ -5,7 +5,7 @@ namespace KobaltDigital\PingPong\Scheduling;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
- * The tasks in the app's schedule as PingPong knows them. PingPong archives
+ * The tasks in the app's schedule as Waakr knows them. Waakr archives
  * a task that is missing from the list.
  */
 class ScheduleManifest

@@ -4,13 +4,14 @@ use Illuminate\Support\Facades\Log;
 use KobaltDigital\PingPong\Actions\CollectSignals;
 use KobaltDigital\PingPong\Metrics;
 use KobaltDigital\PingPong\PingPong;
+use KobaltDigital\Waakr\Waakr;
 
 beforeEach(function () {
     config()->set('pingpong-agent.signals', []);
 });
 
 it('reads every registered metric into the tick', function () {
-    PingPong::metric('orders.pending', fn () => 12);
+    Waakr::metric('orders.pending', fn () => 12);
     PingPong::metric('import.lag', fn () => 1.5, unit: 'seconds');
 
     expect(app(CollectSignals::class)->execute())->toBe(['metrics' => ['values' => [

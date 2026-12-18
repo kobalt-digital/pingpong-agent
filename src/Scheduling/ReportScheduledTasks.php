@@ -142,7 +142,7 @@ class ReportScheduledTasks
         try {
             $report();
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not send a Check-in.', [
+            Log::warning('Waakr Agent could not send a Check-in.', [
                 'exception' => $exception->getMessage(),
             ]);
         }
@@ -200,6 +200,6 @@ class ReportScheduledTasks
             return;
         }
 
-        Log::info('PingPong Agent skipped a scheduled closure without a name. Give it one with ->name() to follow it in PingPong.');
+        Log::info('Waakr Agent skipped a scheduled closure without a name. Give it one with ->name() to follow it in Waakr.');
     }
 }

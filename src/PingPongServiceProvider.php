@@ -23,13 +23,20 @@ class PingPongServiceProvider extends PackageServiceProvider
     public function configurePackage(Package $package): void
     {
         $package
-            ->name('pingpong-agent')
-            ->hasConfigFile()
+            ->name('waakr-agent')
             ->hasCommand(PingCommand::class);
     }
 
     public function packageRegistered(): void
     {
+        // Retain the original runtime key for apps that configure the Agent in code.
+        if (! $this->app->configurationIsCached()) {
+            $this->mergeConfigFrom(__DIR__.'/../config/waakr-agent.php', 'waakr-agent');
+            config()->set('pingpong-agent', config()->array('waakr-agent'));
+            // Cache the shared starting values before application providers override either name.
+            config()->set('waakr-agent-initial', config()->array('waakr-agent'));
+        }
+
         $this->app->singleton(ReportScheduledTasks::class);
         $this->app->singleton(TaskOverrides::class);
 
@@ -39,19 +46,27 @@ class PingPongServiceProvider extends PackageServiceProvider
         // Resolved once per process, so a bad interval is warned about once.
         $this->app->singleton(TickInterval::class);
 
-        // Holds what the app registered with PingPong::metric() until the tick reads it.
+        // Holds what the app registered with Waakr::metric() until the tick reads it.
         $this->app->singleton(Metrics::class);
     }
 
     public function packageBooted(): void
     {
+        if ($this->app->runningInConsole()) {
+            foreach (['pingpong-agent', 'waakr-agent'] as $name) {
+                $this->publishes([__DIR__.'/../config/waakr-agent.php' => config_path("{$name}.php")], "{$name}-config");
+            }
+        }
+
         $this->app->make(Dispatcher::class)->subscribe(ReportScheduledTasks::class);
 
-        Event::macro('pingpong', function (?int $maxRuntime = null, ?int $grace = null) {
-            app(TaskOverrides::class)->set($this, $maxRuntime, $grace);
+        foreach (['waakr', 'pingpong'] as $name) {
+            Event::macro($name, function (?int $maxRuntime = null, ?int $grace = null) {
+                app(TaskOverrides::class)->set($this, $maxRuntime, $grace);
 
-            return $this;
-        });
+                return $this;
+            });
+        }
 
         $this->app->terminating(fn () => $this->app->make(SendHandshake::class)->execute());
 

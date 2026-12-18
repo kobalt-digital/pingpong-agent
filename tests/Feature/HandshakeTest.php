@@ -9,7 +9,7 @@ use KobaltDigital\PingPong\AgentVersion;
 use KobaltDigital\PingPong\Host;
 use KobaltDigital\PingPong\Tests\Fakes\FakeHost;
 
-const HANDSHAKE_URL = 'https://pingpong.kobaltdigital.nl/api/agent/handshake';
+const HANDSHAKE_URL = 'https://api.waakr.com/api/agent/handshake';
 
 function runningAgentVersion(string $version): void
 {

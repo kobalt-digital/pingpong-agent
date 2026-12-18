@@ -9,9 +9,9 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Check-ins that did not reach PingPong, kept on disk per server until a
+ * Check-ins that did not reach Waakr, kept on disk per server until a
  * tick gets through and replays them. Only Check-ins: a late tick, canary
- * or handshake tells PingPong nothing it does not learn from the next one.
+ * or handshake tells Waakr nothing it does not learn from the next one.
  *
  * @phpstan-type Entry array{
  *     id: string,
@@ -37,7 +37,7 @@ class Outbox
                 'payload' => $payload,
             ]]);
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not keep a Check-in to send later.', [
+            Log::warning('Waakr Agent could not keep a Check-in to send later.', [
                 'exception' => $exception->getMessage(),
             ]);
         }
@@ -62,7 +62,7 @@ class Outbox
     /**
      * Read only, so counting never waits longer than another process's
      * write. An outbox that cannot be read counts as empty, so a broken file
-     * never holds PingPong's flush window open.
+     * never holds Waakr's flush window open.
      */
     public function pending(): int
     {
@@ -81,7 +81,7 @@ class Outbox
                 fn (array $entry) => $entry['id'] !== $id,
             )));
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not remove a replayed Check-in from its outbox.', [
+            Log::warning('Waakr Agent could not remove a replayed Check-in from its outbox.', [
                 'exception' => $exception->getMessage(),
             ]);
         }
@@ -109,7 +109,7 @@ class Outbox
             $wasDropping = ($state['dropping'] ?? false) === true;
 
             if ($dropped > 0 && ! $wasDropping) {
-                Log::warning('PingPong Agent dropped the oldest Check-ins it kept while PingPong was unreachable.', [
+                Log::warning('Waakr Agent dropped the oldest Check-ins it kept while Waakr was unreachable.', [
                     'dropped' => $dropped,
                     'max_entries' => self::MAX_ENTRIES,
                     'max_age_seconds' => self::MAX_AGE_SECONDS,

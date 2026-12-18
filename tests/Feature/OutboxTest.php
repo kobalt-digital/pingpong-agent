@@ -12,8 +12,8 @@ use KobaltDigital\PingPong\Delivery\Outbox;
 use KobaltDigital\PingPong\Jobs\ReportQueueCanary;
 use KobaltDigital\PingPong\Transport;
 
-const OUTBOX_CHECK_IN_URL = 'https://pingpong.kobaltdigital.nl/api/agent/check-in';
-const OUTBOX_TICK_URL = 'https://pingpong.kobaltdigital.nl/api/agent/tick';
+const OUTBOX_CHECK_IN_URL = 'https://api.waakr.com/api/agent/check-in';
+const OUTBOX_TICK_URL = 'https://api.waakr.com/api/agent/tick';
 
 beforeEach(function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
@@ -112,7 +112,7 @@ it('keeps nothing that was delivered', function () {
 });
 
 it('keeps only Check-ins, not ticks, canaries or handshakes', function () {
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::failedConnection()]);
+    Http::fake(['https://api.waakr.com/*' => Http::failedConnection()]);
 
     app(SendTick::class)->execute();
     app(Transport::class)->send('api/agent/handshake', ['agent_version' => '0.1.0']);

@@ -62,14 +62,14 @@ it('leaves the phar alone when the release holds the same one, and when there is
 });
 
 it('takes the machine agent from a release, never from a branch', function () {
-    expect(Updater::RELEASE_URL)->toStartWith('https://github.com/kobalt-digital/pingpong-agent/releases/latest/download/')
-        ->and(file_get_contents(dirname(__DIR__, 3).'/machine/install.sh'))->toContain('https://github.com/kobalt-digital/pingpong-agent/releases/latest/download}')
+    expect(Updater::RELEASE_URL)->toStartWith('https://github.com/kobalt-digital/waakr-agent/releases/latest/download/')
+        ->and(file_get_contents(dirname(__DIR__, 3).'/machine/install.sh'))->toContain('https://github.com/kobalt-digital/waakr-agent/releases/latest/download}')
         ->not->toContain('/main/');
 });
 
 it('checks a phar of its own, and leaves the one an update running beside it is checking alone', function () {
     $release = releaseOf("<?php echo \"1.1.0\\n\";\n");
-    $beside = dirname($release['installed']).'/pingpong-machine.0123456789ab.new.phar';
+    $beside = dirname($release['installed']).'/waakr-machine.0123456789ab.new.phar';
     file_put_contents($beside, 'another update is checking this');
 
     expect((new Updater($release['url']))->update($release['installed']))->toBe('updated')

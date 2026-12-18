@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Remembers, per server, the stretch in which nothing reached PingPong, so
+ * Remembers, per server, the stretch in which nothing reached Waakr, so
  * the first tick that gets through can say how long and why.
  *
  * @phpstan-type Report array{
@@ -32,7 +32,7 @@ class Connectivity
 
                 $since = $report['unreachable_since'] ?? $now;
 
-                // PingPong refuses a whole tick whose gap ends before it starts,
+                // Waakr refuses a whole tick whose gap ends before it starts,
                 // which a clock set back during the gap would otherwise send.
                 return [
                     'unreachable_since' => $since,
@@ -43,7 +43,7 @@ class Connectivity
                 ];
             });
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not remember that PingPong was unreachable.', [
+            Log::warning('Waakr Agent could not remember that Waakr was unreachable.', [
                 'exception' => $exception->getMessage(),
             ]);
         }
@@ -62,7 +62,7 @@ class Connectivity
     }
 
     /**
-     * Forgets the gap PingPong accepted. A request that failed while the tick
+     * Forgets the gap Waakr accepted. A request that failed while the tick
      * carrying it was underway starts the next gap, from its own failure.
      *
      * @param  Report  $reported
@@ -84,7 +84,7 @@ class Connectivity
                 ];
             });
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not forget a reported connectivity gap.', [
+            Log::warning('Waakr Agent could not forget a reported connectivity gap.', [
                 'exception' => $exception->getMessage(),
             ]);
         }

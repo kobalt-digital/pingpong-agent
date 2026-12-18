@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use KobaltDigital\PingPong\Scheduling\ReportScheduledTasks;
 
-const CHECK_IN_URL = 'https://pingpong.kobaltdigital.nl/api/agent/check-in';
+const CHECK_IN_URL = 'https://api.waakr.com/api/agent/check-in';
 
 beforeEach(function () {
     config()->set('pingpong-agent.key', 'pp_agent_test');
 
-    Http::fake(['https://pingpong.kobaltdigital.nl/*' => Http::response()]);
+    Http::fake(['https://api.waakr.com/*' => Http::response()]);
 });
 
 /**
@@ -36,7 +36,7 @@ function sentCheckIns(): array
 }
 
 it('checks in when a task starts, with its schedule and a run id', function () {
-    $task = app(Schedule::class)->command('backup:run --only-db')->dailyAt('03:00')->pingpong(maxRuntime: 240, grace: 10);
+    $task = app(Schedule::class)->command('backup:run --only-db')->dailyAt('03:00')->waakr(maxRuntime: 240, grace: 10);
 
     event(new ScheduledTaskStarting($task));
 
@@ -45,6 +45,7 @@ it('checks in when a task starts, with its schedule and a run id', function () {
 
     expect(sentCheckIns()[0])->toMatchArray([
         'slug' => 'backup-run-only-db',
+        'overrides' => ['max_runtime' => 240, 'grace' => 10],
         'signal' => 'start',
         'cron' => '0 3 * * *',
         'timezone' => 'UTC',
@@ -234,9 +235,10 @@ it('ignores sub minute tasks', function () {
 
 it('does not check in its own ping', function () {
     $ping = collect(app(Schedule::class)->events())
-        ->first(fn ($event) => str_contains($event->command, 'pingpong:ping'));
+        ->first(fn ($event) => str_contains($event->command, 'waakr:ping'));
 
     event(new ScheduledTaskStarting($ping));
+    event(new ScheduledTaskStarting(app(Schedule::class)->command('pingpong:ping')));
 
     expect(sentCheckIns())->toBeEmpty();
 });

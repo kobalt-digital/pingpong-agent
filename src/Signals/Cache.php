@@ -48,7 +48,7 @@ class Cache implements Collector
     }
 
     /**
-     * The fields of Redis INFO PingPong shows, from either client's answer:
+     * The fields of Redis INFO Waakr shows, from either client's answer:
      * phpredis gives one flat list, Predis one list per section.
      *
      * @param  array<array-key, mixed>  $info

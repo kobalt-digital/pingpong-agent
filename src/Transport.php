@@ -32,17 +32,17 @@ class Transport
     ) {}
 
     /**
-     * The one place that decides whether the Agent talks to PingPong at all:
+     * The one place that decides whether the Agent talks to Waakr at all:
      * not without a key, not when disabled, and never from the host app's
      * unit tests, which would otherwise report to the real Monitor.
      */
     public function shouldSend(): bool
     {
-        if (! config('pingpong-agent.enabled')) {
+        if (! config(Configuration::agentPath('enabled'))) {
             return false;
         }
 
-        if (blank(config('pingpong-agent.key'))) {
+        if (blank(config(Configuration::agentPath('key')))) {
             return false;
         }
 
@@ -50,7 +50,7 @@ class Transport
     }
 
     /**
-     * Never throws: PingPong being down must not break the host app.
+     * Never throws: Waakr being down must not break the host app.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -60,7 +60,7 @@ class Transport
     }
 
     /**
-     * Like send, but hands back PingPong's answer when it was delivered, for
+     * Like send, but hands back Waakr's answer when it was delivered, for
      * the callers that read it. Null when it was not.
      *
      * @param  array<string, mixed>  $payload
@@ -71,9 +71,9 @@ class Transport
     }
 
     /**
-     * Like send, but tells a request that may land later (PingPong out of
+     * Like send, but tells a request that may land later (Waakr out of
      * reach, failing or rate limiting) from one it refused. Every request
-     * that does not reach PingPong counts towards the next tick's
+     * that does not reach Waakr counts towards the next tick's
      * connectivity report.
      *
      * @param  array<string, mixed>  $payload
@@ -87,8 +87,8 @@ class Transport
         $startedAt = hrtime(true);
 
         try {
-            $endpoint = rtrim(config()->string('pingpong-agent.endpoint'), '/');
-            $key = config()->string('pingpong-agent.key');
+            $endpoint = rtrim(config()->string(Configuration::agentPath('endpoint')), '/');
+            $key = config()->string(Configuration::agentPath('key'));
 
             $response = Http::baseUrl($endpoint)
                 ->withToken($key)
@@ -112,7 +112,7 @@ class Transport
                     ...$payload,
                 ]);
         } catch (Throwable $exception) {
-            Log::warning("PingPong Agent could not reach PingPong at {$path}.", [
+            Log::warning("Waakr Agent could not reach Waakr at {$path}.", [
                 'exception' => $exception->getMessage(),
             ]);
 
@@ -180,7 +180,7 @@ class Transport
             $finalUrl = substr($finalUrl, 0, -strlen($suffix));
         }
 
-        Log::warning("PingPong endpoint redirected to {$finalUrl}; set PINGPONG_ENDPOINT to that URL (usually https).", [
+        Log::warning("Waakr endpoint redirected to {$finalUrl}; set WAAKR_ENDPOINT to that URL (usually https).", [
             'path' => $path,
             'redirects' => count($history),
         ]);
@@ -189,7 +189,7 @@ class Transport
     private function judge(string $path, Response $response): Attempt
     {
         if ($response->status() === 429) {
-            Log::info("PingPong Agent was rate limited at {$path}, skipping.", [
+            Log::info("Waakr Agent was rate limited at {$path}, skipping.", [
                 'retry_after' => $response->header('Retry-After'),
             ]);
 
@@ -197,7 +197,7 @@ class Transport
         }
 
         if ($response->serverError()) {
-            Log::warning("PingPong failed to handle the Agent at {$path}.", [
+            Log::warning("Waakr failed to handle the Agent at {$path}.", [
                 'status' => $response->status(),
             ]);
 
@@ -205,7 +205,7 @@ class Transport
         }
 
         if ($response->failed()) {
-            Log::warning("PingPong rejected the Agent at {$path}.", [
+            Log::warning("Waakr rejected the Agent at {$path}.", [
                 'status' => $response->status(),
             ]);
 
@@ -217,7 +217,7 @@ class Transport
 
     /**
      * An exception from outside the HTTP client, such as a malformed
-     * configuration, says nothing about PingPong and will not pass on a
+     * configuration, says nothing about Waakr and will not pass on a
      * second try either.
      */
     private function undelivered(?Failure $failure): Attempt

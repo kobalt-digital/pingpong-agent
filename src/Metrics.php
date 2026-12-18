@@ -11,10 +11,10 @@ use Throwable;
  *
  * An app registers a metric once, usually in a service provider, with a
  * closure that reads it. Nothing in a request or a job sends a metric, so
- * what reaches PingPong is bounded by the metrics registered times the ticks.
+ * what reaches Waakr is bounded by the metrics registered times the ticks.
  *
  * Bad input costs a logged warning, never the app or the tick: a name or a
- * unit PingPong would refuse, or a registration beyond `MAX_METRICS`, is
+ * unit Waakr would refuse, or a registration beyond `MAX_METRICS`, is
  * ignored when it is registered; a closure that throws or returns something
  * other than a finite number is left out of that tick.
  */
@@ -39,19 +39,19 @@ class Metrics
     public function register(string $name, Closure $resolve, string $unit = 'count'): void
     {
         if (strlen($name) > self::MAX_NAME_LENGTH || preg_match(self::NAME_PATTERN, $name) !== 1) {
-            Log::warning("PingPong Agent ignores metric \"{$name}\": a name is lower case words split by dots, at most ".self::MAX_NAME_LENGTH.' characters.');
+            Log::warning("Waakr Agent ignores metric \"{$name}\": a name is lower case words split by dots, at most ".self::MAX_NAME_LENGTH.' characters.');
 
             return;
         }
 
         if (! in_array($unit, self::UNITS, true)) {
-            Log::warning("PingPong Agent ignores metric \"{$name}\": its unit is one of ".implode(', ', self::UNITS).'.');
+            Log::warning("Waakr Agent ignores metric \"{$name}\": its unit is one of ".implode(', ', self::UNITS).'.');
 
             return;
         }
 
         if (! isset($this->metrics[$name]) && count($this->metrics) >= self::MAX_METRICS) {
-            Log::warning("PingPong Agent ignores metric \"{$name}\": an app reports at most ".self::MAX_METRICS.' metrics.');
+            Log::warning("Waakr Agent ignores metric \"{$name}\": an app reports at most ".self::MAX_METRICS.' metrics.');
 
             return;
         }
@@ -90,19 +90,19 @@ class Metrics
         try {
             $value = $resolve();
         } catch (Throwable $exception) {
-            Log::warning("PingPong Agent could not read metric \"{$name}\".", ['exception' => $exception->getMessage()]);
+            Log::warning("Waakr Agent could not read metric \"{$name}\".", ['exception' => $exception->getMessage()]);
 
             return null;
         }
 
         if (! is_int($value) && ! is_float($value)) {
-            Log::warning("PingPong Agent left out metric \"{$name}\": it read ".get_debug_type($value).', not a number.');
+            Log::warning("Waakr Agent left out metric \"{$name}\": it read ".get_debug_type($value).', not a number.');
 
             return null;
         }
 
         if (! is_finite((float) $value) || abs($value) > self::MAX_ABSOLUTE_VALUE) {
-            Log::warning("PingPong Agent left out metric \"{$name}\": it read a number out of range.");
+            Log::warning("Waakr Agent left out metric \"{$name}\": it read a number out of range.");
 
             return null;
         }

@@ -8,6 +8,10 @@ class AgentVersion
 {
     public function current(): string
     {
-        return InstalledVersions::getPrettyVersion('kobaltdigital/pingpong-agent') ?? 'unknown';
+        $package = InstalledVersions::isInstalled('kobaltdigital/waakr-agent')
+            ? 'kobaltdigital/waakr-agent'
+            : 'kobaltdigital/pingpong-agent';
+
+        return InstalledVersions::getPrettyVersion($package) ?? 'unknown';
     }
 }

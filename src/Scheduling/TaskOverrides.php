@@ -6,7 +6,7 @@ use Illuminate\Console\Scheduling\Event;
 use WeakMap;
 
 /**
- * Holds what `->pingpong()` set on a scheduled task, next to the task
+ * Holds what `->waakr()` set on a scheduled task, next to the task
  * rather than on it, since Event allows no properties of its own.
  */
 class TaskOverrides

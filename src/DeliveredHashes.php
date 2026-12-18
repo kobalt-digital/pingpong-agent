@@ -6,7 +6,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Throwable;
 
 /**
- * Remembers, per server, the hash of the last list PingPong accepted, so a
+ * Remembers, per server, the hash of the last list Waakr accepted, so a
  * list that did not change is not sent again every minute.
  */
 class DeliveredHashes

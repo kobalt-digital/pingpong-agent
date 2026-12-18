@@ -97,8 +97,8 @@ class SendTick
     }
 
     /**
-     * PingPong asks for a list again when it lacks the one this server marked
-     * delivered, for instance because it ticked before PingPong read it. Only
+     * Waakr asks for a list again when it lacks the one this server marked
+     * delivered, for instance because it ticked before Waakr read it. Only
      * a literal true asks; any other answer, JSON or not, is ignored.
      */
     private function asksFor(Response $response, string $flag): bool

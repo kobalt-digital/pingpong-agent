@@ -9,7 +9,7 @@ use KobaltDigital\PingPong\Transport;
 
 /**
  * The one report that goes through the queue, because the queue is what it
- * tests. PingPong pairs it with the tick that carried the same canary id.
+ * tests. Waakr pairs it with the tick that carried the same canary id.
  */
 class ReportQueueCanary implements ShouldQueue
 {

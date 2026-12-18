@@ -6,6 +6,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Log;
 use KobaltDigital\PingPong\AgentVersion;
+use KobaltDigital\PingPong\Configuration;
 use KobaltDigital\PingPong\Host;
 use KobaltDigital\PingPong\Server;
 use KobaltDigital\PingPong\Transport;
@@ -38,7 +39,7 @@ class SendHandshake
         try {
             $this->sendWhenDue($this->agentVersion->current());
         } catch (Throwable $exception) {
-            Log::warning('PingPong Agent could not send its handshake.', [
+            Log::warning('Waakr Agent could not send its handshake.', [
                 'exception' => $exception->getMessage(),
             ]);
         }
@@ -47,8 +48,8 @@ class SendHandshake
     private function sendWhenDue(string $version): void
     {
         $identity = hash('sha256', serialize([
-            config()->string('pingpong-agent.endpoint'),
-            config()->string('pingpong-agent.key'),
+            config()->string(Configuration::agentPath('endpoint')),
+            config()->string(Configuration::agentPath('key')),
             Server::name(),
             $version,
             PHP_VERSION,

@@ -41,3 +41,35 @@ it('never sends the key in the clear, except to this machine', function (string 
     'http to this machine' => ['http://127.0.0.1:8000', true],
     'http to localhost' => ['http://localhost', true],
 ]);
+
+it('keeps a user installation and its state directory under either name', function (string $name): void {
+    $home = storage_path('machine');
+    $file = "{$home}/.config/{$name}/config.json";
+    mkdir(dirname($file), 0700, true);
+    file_put_contents($file, '{"url":"https://legacy.example","key":"original"}');
+
+    $config = withEnv(['HOME' => $home, 'WAAKR_MACHINE_CONFIG' => null, 'PINGPONG_MACHINE_CONFIG' => null], Config::load(...));
+
+    expect($config->key)->toBe('original')
+        ->and($config->stateDirectory)->toBe("{$home}/.local/state/{$name}")
+        ->and($config->system)->toBeFalse();
+})->with(['pingpong-machine', 'waakr-machine']);
+
+it('preserves the original state when a custom config file leaves out its location', function (): void {
+    $file = storage_path('custom.json');
+    if (! is_dir(storage_path())) {
+        mkdir(storage_path(), 0700, true);
+    }
+    file_put_contents($file, '{"url":"https://legacy.example","key":"original"}');
+
+    $config = withEnv(['HOME' => storage_path(), 'WAAKR_MACHINE_CONFIG' => null, 'PINGPONG_MACHINE_CONFIG' => $file], Config::load(...));
+
+    expect($config->stateDirectory)->toBe(storage_path('.local/state/pingpong-machine'));
+});
+
+it('accepts the original override and prefers the Waakr file when both are set', function (): void {
+    withEnv(['PINGPONG_MACHINE_CONFIG' => '/old', 'WAAKR_MACHINE_CONFIG' => null], function (): void {
+        expect(Config::file())->toBe('/old');
+        expect(withEnv(['WAAKR_MACHINE_CONFIG' => '/new'], Config::file(...)))->toBe('/new');
+    });
+});

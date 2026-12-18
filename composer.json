@@ -1,12 +1,12 @@
 {
-    "name": "kobaltdigital/pingpong-agent",
-    "description": "Reports a Laravel app's scheduler and health to PingPong",
+    "name": "kobaltdigital/waakr-agent",
+    "description": "Reports a Laravel app's scheduler and health to Waakr",
     "keywords": [
         "Kobalt",
         "laravel",
-        "pingpong-agent"
+        "waakr-agent"
     ],
-    "homepage": "https://github.com/kobalt-digital/pingpong-agent",
+    "homepage": "https://github.com/kobalt-digital/waakr-agent",
     "license": "MIT",
     "authors": [
         {
@@ -27,6 +27,9 @@
         "illuminate/support": "^12.0|^13.0",
         "spatie/laravel-package-tools": "^1.16"
     },
+    "replace": {
+        "kobaltdigital/pingpong-agent": "self.version"
+    },
     "require-dev": {
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.14",
@@ -42,7 +45,8 @@
     },
     "autoload": {
         "psr-4": {
-            "KobaltDigital\\PingPong\\": "src/"
+            "KobaltDigital\\PingPong\\": "src/",
+            "KobaltDigital\\Waakr\\": "waakr/"
         }
     },
     "autoload-dev": {
