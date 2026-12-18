@@ -36,9 +36,8 @@ it('runs on its own, without Composer', function () use ($phar) {
         ->and($output)->toBe([Agent::VERSION]);
 });
 
-it('installs once per user and keeps an existing installation on its original paths', function (bool $existing) use ($root): void {
+it('installs once per user and keeps an existing installation on its original paths', function (bool $existing, string $prefix, string $name, string $version = '1.13.0') use ($root): void {
     $home = storage_path('installer');
-    $name = $existing ? 'pingpong-machine' : 'waakr-machine';
     $file = "{$home}/.config/{$name}/config.json";
     $dist = "{$home}/dist";
     mkdir($dist, 0700, true);
@@ -47,8 +46,8 @@ it('installs once per user and keeps an existing installation on its original pa
         file_put_contents($file, '{}');
     }
 
-    $binary = "{$name}.phar";
-    file_put_contents("{$dist}/{$binary}", '<?php if ($argv[1] === "version") { echo "1.13.0"; }');
+    $binary = strtolower($prefix).'-machine.phar';
+    file_put_contents("{$dist}/{$binary}", '<?php if ($argv[1] === "version") { echo "'.$version.'"; }');
     file_put_contents("{$dist}/{$binary}.sha256", hash_file('sha256', "{$dist}/{$binary}")."  {$binary}\n");
     file_put_contents("{$home}/cron", "@daily backup\n");
 
@@ -61,7 +60,6 @@ it('installs once per user and keeps an existing installation on its original pa
         source "$0"
         BASH;
 
-    $prefix = $existing ? 'PINGPONG' : 'WAAKR';
     $process = new Process([
         'env', '-i', 'PATH=/usr/bin:/bin', "HOME={$home}",
         "{$prefix}_DIST=file://{$dist}",
@@ -70,6 +68,15 @@ it('installs once per user and keeps an existing installation on its original pa
         "{$prefix}_KEY=test-key",
         'bash', '-c', $install, "{$root}/machine/install.sh",
     ]);
+    if ($version === '1.12.0' && $name === 'waakr-machine') {
+        expect($process->run())->not->toBe(0)
+            ->and($process->getErrorOutput())->toContain('1.13.0 or newer')
+            ->and(file_get_contents($file))->toBe('{}')
+            ->and(file_get_contents("{$home}/cron"))->toBe("@daily backup\n");
+
+        return;
+    }
+
     $process->mustRun();
     $process->mustRun();
 
@@ -78,4 +85,11 @@ it('installs once per user and keeps an existing installation on its original pa
         ->and($cron)->toContain('@daily backup', "{$name}.phar tick", "{$name}.phar self-update")
         ->and(substr_count($cron, '.phar tick'))->toBe(1)
         ->and(substr_count($cron, '.phar self-update'))->toBe(1);
-})->with(['new' => false, 'existing' => true]);
+})->with([
+    'new' => [false, 'WAAKR', 'waakr-machine'],
+    'legacy mirror' => [false, 'PINGPONG', 'pingpong-machine', '1.12.0'],
+    'incompatible downgrade' => [true, 'PINGPONG', 'waakr-machine', '1.12.0'],
+    'existing PingPong' => [true, 'PINGPONG', 'pingpong-machine'],
+    'existing PingPong with Waakr mirror' => [true, 'WAAKR', 'pingpong-machine'],
+    'existing Waakr with PingPong mirror' => [true, 'PINGPONG', 'waakr-machine'],
+]);
