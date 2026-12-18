@@ -38,6 +38,9 @@ WAAKR_KEY=waakr_agent_...
 That is all. Every environment of an app is its own Monitor with its own key, so acceptance and production each get their own `WAAKR_KEY`. Without a key the Agent sends nothing and schedules nothing.
 
 Existing installations can keep using `kobaltdigital/pingpong-agent`.
+Use only one package name per app. Both packages load the same classes.
+When migrating, change the existing requirement in `composer.json` instead
+of adding a second one.
 The Waakr package accepts the original `PINGPONG_*` variables and published
 `config/pingpong-agent.php`. A `WAAKR_*` setting takes precedence over its
 original counterpart. The existing `pingpong:ping` command, `->pingpong()`
